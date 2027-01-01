@@ -83,10 +83,10 @@ async function play(ram) {
   if (!token && !(await login(false))) throw new Error('Connecte-toi d’abord.');
   fs.mkdirSync(root, { recursive: true });
   const javaPath = await java8();
-  const forge = path.join(root, 'forge', `forge-${FORGE}-installer.jar`);
+  const forge = path.join(root, 'forge', `forge-${FORGE}-universal.jar`);
   if (!fs.existsSync(forge)) {
     send('Téléchargement de Forge…');
-    await download(`https://maven.minecraftforge.net/net/minecraftforge/forge/${FORGE}/forge-${FORGE}-installer.jar`, forge);
+    await download(`https://maven.minecraftforge.net/net/minecraftforge/forge/${FORGE}/forge-${FORGE}-universal.jar`, forge);
   }
   await syncMods();
   const launcher = new Client();
