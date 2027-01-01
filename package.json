@@ -1,0 +1,11 @@
+{
+  "name": "nfaction-launcher",
+  "version": "0.1.0",
+  "description": "Launcher nFaction 1.7.10",
+  "author": "nFaction",
+  "main": "src/main.js",
+  "scripts": { "start": "electron .", "build": "electron-builder --win --publish never" },
+  "dependencies": { "minecraft-launcher-core": "3.18.2", "minecraft-server-util": "5.4.4", "msmc": "^5.0.5" },
+  "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
+  "build": { "appId": "fr.nfaction.launcher", "productName": "nFaction", "files": ["src/**", "config.json"], "win": { "target": "nsis" } }
+}
