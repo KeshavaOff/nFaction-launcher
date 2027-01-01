@@ -1,6 +1,6 @@
 {
   "name": "nfaction-launcher",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Launcher nFaction 1.7.10",
   "author": "nFaction",
   "main": "src/main.js",
