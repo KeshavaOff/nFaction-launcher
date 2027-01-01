@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, safeStorage } = require('electron');
+const { app, BrowserWindow, ipcMain, safeStorage, shell } = require('electron');
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { Client } = require('minecraft-launcher-core');
@@ -89,6 +89,9 @@ async function play(ram) {
     await download(`https://maven.minecraftforge.net/net/minecraftforge/forge/${FORGE}/forge-${FORGE}-universal.jar`, forge);
   }
   await syncMods();
+  // pas d'écran de chargement Forge
+  fs.mkdirSync(path.join(root, 'config'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'config', 'splash.properties'), 'enabled=false\n');
   const launcher = new Client();
   let log = '';
   launcher.on('progress', p => send(`Téléchargement : ${p.type}`, (p.task / p.total) * 100));
@@ -117,9 +120,13 @@ app.whenReady().then(() => {
   try { require('electron-updater').autoUpdater.checkForUpdatesAndNotify().catch(console.error); }
   catch (e) { console.error(e); }
   fs.mkdirSync(root, { recursive: true });
-  win = new BrowserWindow({ width: 1100, height: 650, resizable: false, autoHideMenuBar: true,
+  win = new BrowserWindow({ width: 1100, height: 680, useContentSize: true, resizable: false, autoHideMenuBar: true,
     title: cfg.nom, webPreferences: { preload: path.join(__dirname, 'preload.js') } });
   win.loadFile(path.join(__dirname, 'index.html'));
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://')) shell.openExternal(url);
+    return { action: 'deny' };
+  });
   let busy = false;
   ipcMain.handle('login', () => login(true));
   ipcMain.handle('resume', () => login(false));
@@ -130,8 +137,9 @@ app.whenReady().then(() => {
     try { await play(ram); } finally { busy = false; }
   });
   ipcMain.handle('info', async () => {
-    try { const s = await status(cfg.ip, cfg.port); return { nom: cfg.nom, n: s.players.online }; }
-    catch { return { nom: cfg.nom, n: null }; }
+    const base = { liens: cfg.liens || {}, textes: cfg.textes || {} };
+    try { const r = await status(cfg.ip, cfg.port); return { ...base, n: r.players.online }; }
+    catch { return { ...base, n: null }; }
   });
 });
 app.on('window-all-closed', () => app.quit());
