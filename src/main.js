@@ -92,8 +92,12 @@ async function play(ram) {
   const launcher = new Client();
   let log = '';
   launcher.on('progress', p => send(`Téléchargement : ${p.type}`, (p.task / p.total) * 100));
-  launcher.on('debug', m => { log = String(m); console.log(m); });
-  launcher.on('data', m => console.log(String(m)));
+  const journal = path.join(root, 'launcher.log');
+  fs.writeFileSync(journal, '');
+  const secret = token.mclc().access_token;
+  const note = m => fs.appendFileSync(journal, String(m).split(secret).join('***') + '\n');
+  launcher.on('debug', m => { log = String(m); note(m); });
+  launcher.on('data', note);
   launcher.on('close', code => { win.show(); send(code ? `Le jeu s’est arrêté (code ${code}).` : 'Prêt'); });
   const gb = Math.min(12, Math.max(2, Number(ram) || 3));
   const proc = await launcher.launch({
@@ -109,6 +113,9 @@ async function play(ram) {
 }
 
 app.whenReady().then(() => {
+  // mise à jour automatique (ignorée si electron-updater n'est pas installé)
+  try { require('electron-updater').autoUpdater.checkForUpdatesAndNotify().catch(console.error); }
+  catch (e) { console.error(e); }
   fs.mkdirSync(root, { recursive: true });
   win = new BrowserWindow({ width: 1100, height: 650, resizable: false, autoHideMenuBar: true,
     title: cfg.nom, webPreferences: { preload: path.join(__dirname, 'preload.js') } });
