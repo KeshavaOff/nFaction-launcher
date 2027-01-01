@@ -101,7 +101,7 @@ async function play(ram) {
   launcher.on('close', code => { win.show(); send(code ? `Le jeu s’est arrêté (code ${code}).` : 'Prêt'); });
   const gb = Math.min(12, Math.max(2, Number(ram) || 3));
   const proc = await launcher.launch({
-    authorization: token.mclc(),
+    authorization: { ...token.mclc(), user_properties: '{}' },
     root, javaPath, forge,
     version: { number: '1.7.10', type: 'release' },
     memory: { max: `${gb}G`, min: '1G' },
